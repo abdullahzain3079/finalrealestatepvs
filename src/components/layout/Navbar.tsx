@@ -6,11 +6,12 @@ import Link from "next/link";
 import { Menu, X, Phone } from "lucide-react";
 
 const navLinks = [
+  { label: "Home", href: "#hero" },
   { label: "Location", href: "#location" },
-  { label: "Units", href: "#units" },
   { label: "Facilities", href: "#facilities" },
-  { label: "360° Tour", href: "#virtual-tour" },
+  { label: "Units", href: "#units" },
   { label: "Concierge", href: "#concierge" },
+  { label: "360 View", href: "#virtual-tour" },
   { label: "Gallery", href: "#gallery" },
 ];
 
@@ -99,17 +100,15 @@ export default function Navbar() {
         <div className="max-w-[1920px] mx-auto px-4 sm:px-6 md:px-12 grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center h-14 sm:h-16 md:h-20">
           {/* Logo (Left) */}
           <div className="flex justify-start">
-            <Link href="#hero" className="flex items-center gap-4 group relative z-50">
-              <div className="relative w-11 h-11 flex items-center justify-center overflow-hidden">
-                <div className="absolute inset-0 border border-gold/30 rotate-45 transition-transform duration-700 group-hover:rotate-[225deg] group-hover:border-gold" />
-                <div className="absolute inset-0 border border-white/10 rotate-45 scale-90" />
-                <span className="text-gold font-heading font-bold text-xl relative z-10 transition-transform duration-500 group-hover:scale-110">P</span>
+            <a href="#hero" onClick={() => setActiveSection("hero")} className="flex items-center gap-4 group relative z-50">
+              <div className="relative h-12 w-auto sm:h-14 md:h-16 flex items-center justify-center overflow-hidden transition-transform duration-500 group-hover:scale-105">
+                <img
+                  src="/pavilion-square-logo.png"
+                  alt="Pavilion Square Logo"
+                  className="h-full w-auto object-contain drop-shadow-[0_0_15px_rgba(196,162,101,0.3)] transition-all duration-500 group-hover:drop-shadow-[0_0_25px_rgba(196,162,101,0.6)]"
+                />
               </div>
-              <div className="hidden min-[380px]:block">
-                <div className="text-sm sm:text-base font-heading font-bold text-white tracking-[0.2em] group-hover:text-gold transition-colors duration-500">PAVILION</div>
-                <div className="text-[9px] sm:text-[10px] uppercase tracking-[0.4em] text-white/50 group-hover:text-white/70 transition-colors duration-500">Square KL</div>
-              </div>
-            </Link>
+            </a>
           </div>
 
           {/* Desktop Links (Center) */}

@@ -153,10 +153,10 @@ export default function Facilities() {
         </div>
 
         {/* Main content area */}
-        <div className="flex-1 grid lg:grid-cols-5 gap-4 sm:gap-6 lg:gap-8 items-stretch">
+        <div className="flex-1 grid lg:grid-cols-5 gap-8 sm:gap-10 lg:gap-12 items-center">
 
-          {/* Left — details only */}
-          <div className="lg:col-span-3 flex flex-col h-full">
+          {/* Left — Details & Facilities List */}
+          <div className="lg:col-span-3 flex flex-col justify-center h-full">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}
@@ -167,109 +167,95 @@ export default function Facilities() {
                 className="flex-1 flex flex-col justify-center"
               >
                 {/* Level badge */}
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4 min-[390px]:mb-6 w-fit text-[10px] min-[390px]:text-[11px] uppercase tracking-widest font-bold"
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-4 min-[390px]:mb-6 w-fit text-[10px] min-[390px]:text-[11px] uppercase tracking-widest font-bold shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
                   style={{ background: `${active.accent}18`, border: `1px solid ${active.accent}35`, color: active.accent }}>
                   <active.icon className="w-3.5 h-3.5" />
                   {active.level}
                 </div>
 
-                <h3 className="text-3xl min-[390px]:text-4xl sm:text-5xl lg:text-6xl font-heading font-black text-white mb-3 min-[390px]:mb-4 leading-tight tracking-tight">
+                <h3 className="text-4xl sm:text-5xl lg:text-7xl font-heading font-black text-white mb-3 min-[390px]:mb-4 leading-[1.05] tracking-tight">
                   {active.headline}
                 </h3>
-                <div className="text-[#c9a84c]/90 text-[13px] min-[390px]:text-[15px] sm:text-lg mb-4 min-[390px]:mb-6 font-medium bg-gradient-to-r from-[#c9a84c]/15 to-transparent p-3 min-[390px]:p-4 rounded-xl border-l-4 border-[#c9a84c] leading-snug">
+
+                <div className="text-[#c9a84c]/90 text-[14px] min-[390px]:text-[16px] sm:text-xl md:text-2xl mb-6 min-[390px]:mb-8 font-medium bg-gradient-to-r from-[#c9a84c]/15 to-transparent p-4 rounded-xl border-l-4 border-[#c9a84c] leading-snug w-fit pr-10">
                   {active.tagline}
                 </div>
-                <p className="text-white/75 leading-relaxed text-[13px] min-[390px]:text-sm sm:text-base lg:text-lg xl:text-xl max-w-2xl font-light">
-                  {active.description}
-                </p>
+
+                {/* Facilities List moved here, replacing the paragraph */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-[390px]:gap-4 max-w-2xl">
+                  {active.features.map((f, i) => (
+                    <motion.div
+                      key={`${active.id}-feature-${i}`}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.15 + (i * 0.05) }}
+                      className="flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-white/[0.03] border border-white/5 hover:border-[#c9a84c]/30 hover:bg-white/[0.06] hover:-translate-y-0.5 transition-all group shadow-sm"
+                    >
+                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-white/5 group-hover:bg-[#c9a84c]/10 transition-colors shrink-0">
+                        <CheckCircle className="w-4 h-4 transition-transform group-hover:scale-110" style={{ color: active.accent }} />
+                      </div>
+                      <span className="text-[13px] sm:text-[14px] text-white/80 group-hover:text-white transition-colors font-medium leading-tight">{f}</span>
+                    </motion.div>
+                  ))}
+                </div>
               </motion.div>
             </AnimatePresence>
           </div>
 
-          {/* Right — image and features */}
-          <div className="lg:col-span-2 flex flex-col gap-4 sm:gap-6 h-full w-full">
+          {/* Right — Creative Image Container (Title Only) */}
+          <div className="lg:col-span-2 flex flex-col justify-center h-full w-full py-4 lg:py-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`img-${active.id}`}
-                initial={{ opacity: 0, x: 40, scale: 0.97 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: -40, scale: 1.03 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden border border-white/10 img-card-hover min-h-[420px] min-[390px]:min-h-[480px] sm:min-h-[500px] lg:min-h-[420px]"
+                initial={{ opacity: 0, x: 40, scale: 0.95, rotateY: 5 }}
+                animate={{ opacity: 1, x: 0, scale: 1, rotateY: 0 }}
+                exit={{ opacity: 0, x: -40, scale: 0.95, rotateY: -5 }}
+                transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                className="relative w-full rounded-3xl overflow-hidden img-card-hover aspect-[4/5] sm:aspect-[3/4] lg:aspect-square xl:aspect-[4/5] group shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform-gpu hover:-translate-y-2 transition-transform duration-700"
               >
                 {/* Main image */}
                 <Image
                   src={active.image}
                   alt={active.headline}
                   fill
-                  sizes="(max-width: 768px) 100vw, 45vw"
-                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover transition-transform duration-1000 group-hover:scale-110"
                 />
 
-                {/* Deep bottom gradient removed and replaced with unified frosted glass */}
-                {/* Bottom content */}
-                <div className="absolute bottom-0 left-0 right-0 p-5 min-[390px]:p-6 bg-[#060914]/60 backdrop-blur-xl border-t border-white/10 rounded-t-2xl sm:rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.3)]">
-                  {/* Thin accent rule */}
+                {/* Minimalist overlay gradients */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#060914]/90 via-[#060914]/20 to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-700" />
+                <div className="absolute inset-0" style={{ background: `radial-gradient(circle at top right, ${active.accent}20, transparent 60%)` }} />
+
+                {/* Bottom title display */}
+                <div className="absolute bottom-0 left-0 right-0 p-8 sm:p-10 flex flex-col justify-end">
                   <motion.div
-                    key={`rule-${active.id}`}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.6, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                    style={{ transformOrigin: "left center", background: `linear-gradient(90deg, ${active.accent}, transparent)` }}
-                    className="h-[2px] w-full mb-3 min-[390px]:mb-4"
-                  />
-
-                  <div className="flex flex-col gap-3 min-[390px]:gap-4">
-                    {/* Stat row */}
-                    <div className="flex justify-between items-end">
-                      <div>
-                        {active.statLabel && <div className="text-white/50 text-[10px] min-[390px]:text-[11px] uppercase tracking-[0.2em] mb-1 font-bold">{active.statLabel}</div>}
-                        <div className="text-3xl min-[390px]:text-4xl sm:text-5xl font-heading font-black leading-none stat-number tracking-tight" style={{ color: active.accent }}>
-                          {active.stat}
-                        </div>
-                      </div>
-                      <div className="w-10 h-10 min-[390px]:w-12 min-[390px]:h-12 rounded-xl flex items-center justify-center shrink-0 shadow-lg" style={{ background: `${active.accent}15`, border: `1px solid ${active.accent}40` }}>
-                        <active.icon className="w-5 h-5 min-[390px]:w-6 min-[390px]:h-6" style={{ color: active.accent }} />
-                      </div>
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.6, delay: 0.3 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="text-[10px] sm:text-[12px] uppercase tracking-[0.3em] font-bold mb-2 opacity-80" style={{ color: active.accent }}>
+                      {active.statLabel || "Signature"}
                     </div>
-
-                    {/* Features grid */}
-                    <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2 mt-1 min-[390px]:mt-2">
-                      {active.features.map((f, i) => (
-                        <motion.div
-                          key={`${active.id}-feature-${i}`}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.3, delay: 0.1 + (i * 0.04) }}
-                          className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-[#c9a84c]/40 hover:bg-[#c9a84c]/10 transition-colors group"
-                        >
-                          <CheckCircle className="w-3.5 h-3.5 flex-shrink-0 group-hover:scale-110 transition-transform" style={{ color: active.accent }} />
-                          <span className="text-[11px] min-[390px]:text-[12px] sm:text-xs text-white/85 group-hover:text-white transition-colors font-medium leading-tight truncate">{f}</span>
-                        </motion.div>
-                      ))}
+                    <div className="text-3xl sm:text-4xl font-heading font-black text-white leading-tight drop-shadow-xl translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+                      {active.headline}
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
 
-                {/* Animated glowing border - Optimized for Mobile GPU */}
+                {/* Animated glowing border */}
                 <div
-                  className="absolute inset-0 rounded-2xl sm:rounded-3xl pointer-events-none"
-                  style={{ boxShadow: `inset 0 0 0 1px ${active.accent}30, 0 8px 40px ${active.accent}15` }}
-                />
-                <motion.div
-                  className="absolute inset-0 rounded-2xl sm:rounded-3xl pointer-events-none"
-                  animate={{ opacity: [0.3, 1, 0.3] }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-                  style={{ boxShadow: `inset 0 0 0 2px ${active.accent}60, 0 8px 60px ${active.accent}30` }}
+                  className="absolute inset-0 rounded-3xl pointer-events-none transition-colors duration-700"
+                  style={{ boxShadow: `inset 0 0 0 1px ${active.accent}40` }}
                 />
 
-                {/* Progress bar — auto-advance indicator */}
+                {/* Progress bar — minimalist top indicator */}
                 {!paused && (
-                  <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/5 rounded-b-3xl overflow-hidden">
+                  <div className="absolute top-0 left-0 right-0 h-[3px] bg-white/10 overflow-hidden">
                     <motion.div
                       key={`progress-${active.id}`}
                       className="h-full"
-                      style={{ background: `linear-gradient(90deg, ${active.accent}, #fff8)` }}
+                      style={{ background: active.accent }}
                       initial={{ width: "0%" }}
                       animate={{ width: "100%" }}
                       transition={{ duration: 6, ease: "linear" }}

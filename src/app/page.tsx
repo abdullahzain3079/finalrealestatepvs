@@ -22,16 +22,16 @@ export default function Home() {
       <LocationFacts />
       <SectionDivider />
 
-      <UnitLayouts />
-      <SectionDivider />
-
       <Facilities />
       <SectionDivider />
 
-      <VirtualTour />
+      <UnitLayouts />
       <SectionDivider />
 
       <Concierge />
+      <SectionDivider />
+
+      <VirtualTour />
       <SectionDivider />
 
       <Gallery />

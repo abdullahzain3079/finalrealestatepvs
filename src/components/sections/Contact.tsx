@@ -10,6 +10,8 @@ import {
   MessageSquare, Send, AlertCircle, User, AtSign, Smartphone,
 } from "lucide-react";
 
+import { submitContactForm } from "@/actions/contact";
+
 /* ── Gallery images ──────────────────────────────────── */
 const gallery = [
   "/pavilionmainview.jpeg",
@@ -35,8 +37,8 @@ const contactInfo = [
   { icon: Phone, label: "Sales Line", value: "+603 2332 8808", href: "tel:+60323328808" },
   { icon: Phone, label: "Mobile / WhatsApp", value: "+6011 2880 8088", href: "https://wa.link/kgsiw7" },
   { icon: Mail, label: "Email Enquiry", value: "sales@pavilionsquarekl.com", href: "mailto:sales@pavilionsquarekl.com" },
-  { icon: MapPin, label: "Sales Gallery", value: "Level 3, Menara Khuan Choo, 75A Jalan Raja Chulan, 50200 Kuala Lumpur", href: "https://maps.google.com/?q=Pavilion+Square+KL" },
-  { icon: Clock, label: "Opening Hours", value: "Monday – Sunday: 10:00 AM – 7:00 PM", href: null },
+  { icon: User, label: "Managed By", value: "Sheryl Yoong, representing Zeon Properties International Sdn Bhd", href: null },
+  { icon: Clock, label: "Opening Hours", value: "Monday - Friday , 9am to 6pm", href: null },
 ];
 
 const socials = [
@@ -46,12 +48,13 @@ const socials = [
 ];
 
 const quickLinks = [
-  { label: "About Pavilion Square", href: "#" },
-  { label: "Unit Layouts", href: "#unit-layouts" },
-  { label: "Facilities", href: "#facilities" },
-  { label: "Virtual Tour", href: "#virtual-tour" },
-  { label: "Concierge Services", href: "#concierge" },
+  { label: "Home", href: "#hero" },
   { label: "Location", href: "#location" },
+  { label: "Facilities", href: "#facilities" },
+  { label: "Units", href: "#units" },
+  { label: "Concierge", href: "#concierge" },
+  { label: "360 View", href: "#virtual-tour" },
+  { label: "Gallery", href: "#gallery" },
 ];
 
 /* ── Form field helper ───────────────────────────────── */
@@ -105,7 +108,7 @@ export default function Contact() {
   const galNext = () => { galPaused.current = true; setGalIdx((i) => (i + 1) % gallery.length); setTimeout(() => { galPaused.current = false; }, 7000); };
 
   /* Form state */
-  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "", pdpa: false });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -113,22 +116,35 @@ export default function Contact() {
   const set = (k: string, v: string | boolean) => { setForm((f) => ({ ...f, [k]: v })); if (errors[k]) setErrors((e) => { const n = { ...e }; delete n[k]; return n; }); };
 
   const validate = () => {
-    const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = "Full name is required";
-    if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = "Valid email required";
-    if (!form.phone.match(/^(\+?6?0)[0-9]{8,10}$/)) e.phone = "Valid Malaysian phone required";
-    if (!form.pdpa) e.pdpa = "PDPA consent is required";
-    return e;
+    const newErrors: Record<string, string> = {};
+    if (!form.name.trim()) newErrors.name = "Name is required";
+    if (!form.email.trim() || !/\S+@\S+\.\S+/.test(form.email)) newErrors.email = "Valid email is required";
+    if (!form.phone.trim()) newErrors.phone = "Phone is required";
+    return newErrors;
   };
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     const e = validate();
     if (Object.keys(e).length) { setErrors(e); return; }
+
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 1500)); // ~API call
+
+    // Call the Server Action
+    const result = await submitContactForm({
+      name: form.name,
+      email: form.email,
+      phone: form.phone,
+      message: form.message
+    });
+
     setSubmitting(false);
-    setSubmitted(true);
+
+    if (result.success) {
+      setSubmitted(true);
+    } else {
+      setErrors({ form: "Failed to send message: " + result.error });
+    }
   };
 
   return (
@@ -184,7 +200,7 @@ export default function Contact() {
             <h2 className="text-3xl min-[480px]:text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-heading font-black text-white leading-[1.05] mb-3 text-shadow-luxury">
               Register Your{" "}
               <em className="not-italic text-transparent bg-clip-text bg-gradient-to-br from-[#c9a84c] via-[#ffd700] to-[#e8c050] drop-shadow-[0_0_30px_rgba(201,168,76,0.4)]">
-                Interest
+                Enquiry
               </em>
             </h2>
 
@@ -327,9 +343,9 @@ export default function Contact() {
 
                   <div className="relative mb-2">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[9px] uppercase tracking-[0.3em] text-[#ffd700]/70 font-semibold px-2 py-0.5 rounded-full bg-[#c9a84c]/10 border border-[#c9a84c]/20">Exclusive Preview</span>
+                      <span className="text-[12px] uppercase tracking-[0.3em] text-[#ffd700] font-black px-3 py-1 rounded-full bg-gradient-to-r from-[#c9a84c]/20 to-transparent border border-[#c9a84c]/40 shadow-[0_0_15px_rgba(201,168,76,0.3)]">Register Now</span>
                     </div>
-                    <div className="text-[12px] min-[390px]:text-[13px] uppercase tracking-[0.3em] text-[#c9a84c] font-bold mt-2">Priority Registration</div>
+                    <div className="text-[12px] min-[390px]:text-[13px] uppercase tracking-[0.3em] text-[#c9a84c]/80 font-bold mt-2">For Private Review</div>
                   </div>
 
                   <InputField label="Full Name" required error={errors.name} step={1} icon={User}>
@@ -368,26 +384,8 @@ export default function Contact() {
                       rows={3}
                       placeholder="Tell us what you're looking for..."
                       className={inputCls + " resize-none"}
-                    />
+                    ></textarea>
                   </InputField>
-
-                  {/* PDPA consent */}
-                  <div className="flex items-start gap-3 mt-1 mb-1">
-                    <button
-                      type="button"
-                      onClick={() => set("pdpa", !form.pdpa)}
-                      className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all duration-200 ${form.pdpa ? "bg-gradient-to-br from-[#c9a84c] to-[#b8963a] border-[#c9a84c]" : "bg-[#060914]/60 border-white/20 hover:border-[#c9a84c]/50"}`}
-                    >
-                      {form.pdpa && <CheckCircle className="w-3.5 h-3.5 text-[#060914]" />}
-                    </button>
-                    <div>
-                      <p className="text-[12px] text-white/50 leading-relaxed">
-                        I consent to YNH Property Berhad collecting, using and disclosing my personal data in accordance with their <a href="https://www.pavillionsquare.com.my" target="_blank" rel="noopener noreferrer" className="text-[#c9a84c] hover:underline hover:text-[#ffd700]">Privacy Policy</a> and Malaysia&apos;s Personal Data Protection Act 2010 (PDPA). <span className="text-[#c9a84c] font-bold">*</span>
-                      </p>
-                      {errors.pdpa && <div className="flex items-center gap-1.5 text-red-400 text-[12px] mt-1.5"><AlertCircle className="w-3.5 h-3.5" />{errors.pdpa}</div>}
-                    </div>
-                  </div>
-
                   {/* Buttons — perfectly inline */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-[390px]:gap-5 pt-3 items-stretch">
                     <button
@@ -414,8 +412,14 @@ export default function Contact() {
                       rel="noopener noreferrer"
                       className="btn-ghost-gold w-full rounded-xl min-h-[56px] py-4 text-[14px] font-bold text-center flex items-center justify-center gap-2 group whitespace-nowrap hover:shadow-[0_0_24px_rgba(37,211,102,0.25)] hover:border-[#25d366]/60 transition-all duration-300"
                     >
-                      <MessageSquare className="w-5 h-5 group-hover:animate-pulse group-hover:text-[#25d366] transition-colors duration-300" />
-                      <span className="group-hover:text-[#25d366] transition-colors duration-300">WhatsApp Pricing</span>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        className="w-5 h-5 fill-current group-hover:text-[#25d366] transition-colors duration-300"
+                      >
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+                      </svg>
+                      <span className="group-hover:text-[#25d366] transition-colors duration-300">WhatsApp for Pricing</span>
                     </a>
                   </div>
                 </motion.form>
@@ -423,16 +427,15 @@ export default function Contact() {
             </AnimatePresence>
           </motion.div>
         </div>
-      </div >
+      </div>
 
       {/* ── FOOTER ────────────────────────────────────── */}
-      < footer className="relative mt-12 sm:mt-16 w-full" >
+      <footer className="relative mt-12 sm:mt-16 w-full">
         {/* Animated Glow Border Wrapper - Oval Top Only */}
-        < div className="relative rounded-t-[24px] sm:rounded-t-[32px] lg:rounded-t-[40px] pt-[2px] overflow-hidden group shadow-[0_-20px_50px_rgba(0,0,0,0.5)]" >
+        <div className="relative rounded-t-[24px] sm:rounded-t-[32px] lg:rounded-t-[40px] pt-[2px] overflow-hidden group shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
           {/* Animated conic gradients for the tracing border effect */}
-          < div className="absolute w-[200%] h-[200%] top-[-50%] left-[-50%] bg-[conic-gradient(from_0deg,transparent_0_300deg,#c9a84c_330deg,#ffd700_360deg)] opacity-70 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" style={{ animation: 'spin 6s linear infinite' }
-          } />
-          < div className="absolute w-[200%] h-[200%] top-[-50%] left-[-50%] bg-[conic-gradient(from_180deg,transparent_0_300deg,#c9a84c_330deg,#ffd700_360deg)] opacity-70 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" style={{ animation: 'spin 6s linear infinite' }} />
+          <div className="absolute w-[200%] h-[200%] top-[-50%] left-[-50%] bg-[conic-gradient(from_0deg,transparent_0_300deg,#c9a84c_330deg,#ffd700_360deg)] opacity-70 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" style={{ animation: 'spin 6s linear infinite' }} />
+          <div className="absolute w-[200%] h-[200%] top-[-50%] left-[-50%] bg-[conic-gradient(from_180deg,transparent_0_300deg,#c9a84c_330deg,#ffd700_360deg)] opacity-70 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" style={{ animation: 'spin 6s linear infinite' }} />
 
           {/* Inner Content Container */}
           <div className="relative bg-[#030611] overflow-hidden rounded-t-[22px] sm:rounded-t-[30px] lg:rounded-t-[38px] h-full w-full">
@@ -474,28 +477,22 @@ export default function Contact() {
                 <div
                   className="lg:col-span-5 flex flex-col gap-6"
                 >
-                  <Link href="#hero" className="inline-block group w-fit">
-                    <div className="flex items-center gap-4 relative">
-                      <div className="relative w-14 h-14 flex items-center justify-center overflow-hidden">
-                        <div className="absolute inset-0 border-2 border-[#c9a84c]/30 rotate-45 transition-transform duration-700 group-hover:rotate-[225deg] group-hover:border-[#c9a84c]" />
-                        <div className="absolute inset-0 border border-white/10 rotate-45 scale-90" />
-                        <span className="text-[#c9a84c] font-heading font-bold text-2xl relative z-10 transition-transform duration-500 group-hover:scale-110">P</span>
-                        <div className="absolute inset-0 bg-[#c9a84c]/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      </div>
-                      <div>
-                        <div className="text-2xl font-heading font-black tracking-[0.2em] text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-[#ffd700] transition-all duration-500">
-                          PAVILION
-                        </div>
-                        <div className="text-[14px] font-heading font-bold tracking-[0.4em] text-transparent bg-clip-text bg-gradient-to-r from-[#c9a84c] to-[#ffd700]">
-                          SQUARE
-                        </div>
-                      </div>
+                  <a href="#hero" className="inline-block group w-fit">
+                    <div className="relative h-20 sm:h-24 md:h-32 mb-2 flex items-center justify-start transition-transform duration-500 group-hover:scale-105">
+                      <img
+                        src="/pavilion-square-logo.png"
+                        alt="Pavilion Square KL Logo"
+                        className="h-full w-auto object-contain drop-shadow-[0_0_20px_rgba(196,162,101,0.4)] transition-all duration-500 group-hover:drop-shadow-[0_0_35px_rgba(196,162,101,0.7)] group-hover:brightness-110"
+                      />
                     </div>
-                  </Link>
+                  </a>
 
-                  <p className="text-[14px] text-white/70 leading-relaxed max-w-md mt-2 font-light">
-                    A landmark dual-tower mixed-use development by YNH Property Berhad, rising 67 floors above the prestigious KLCC precinct, redefining urban luxury.
-                  </p>
+                  <div className="mt-2">
+                    <h3 className="text-[18px] font-heading font-bold text-gold mb-2">About Us</h3>
+                    <p className="text-[13px] text-white/70 leading-relaxed max-w-md font-light">
+                      This site is independently managed by Sheryl Yoong, representing Zeon Properties International Sdn. Bhd. E(1) 2117 as the official appointed agency for Pavilion Square Kuala Lumpur. This is not the official developer website.
+                    </p>
+                  </div>
 
                   <div className="flex gap-4 mt-2">
                     {socials.map((s, i) => (
@@ -563,7 +560,13 @@ export default function Contact() {
 
                     <a href="https://wa.link/kgsiw7" target="_blank" rel="noopener noreferrer" className="group flex items-start gap-4 p-3 rounded-2xl bg-white/[0.02] border border-white/5 hover:bg-white/[0.05] hover:border-[#25D366]/40 transition-all duration-300">
                       <div className="w-10 h-10 rounded-xl bg-[#25D366]/10 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 group-hover:shadow-[0_0_15px_rgba(37,211,102,0.4)]">
-                        <MessageSquare className="w-4 h-4 text-[#25D366]" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          className="w-4 h-4 fill-[#25D366]"
+                        >
+                          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+                        </svg>
                       </div>
                       <div>
                         <div className="text-[10px] uppercase tracking-[0.2em] text-white/40 mb-1">WhatsApp</div>
@@ -576,9 +579,9 @@ export default function Contact() {
                         <MapPin className="w-4 h-4 text-white/60" />
                       </div>
                       <div>
-                        <div className="text-[10px] uppercase tracking-[0.2em] text-white/40 mb-1">Sales Gallery</div>
-                        <a href="https://maps.google.com/?q=Pavilion+Square+KL" target="_blank" rel="noopener noreferrer" className="text-[13px] leading-relaxed text-white/70 hover:text-white transition-colors">
-                          Level 3, Menara Khuan Choo,<br />75A Jalan Raja Chulan,<br />50200 Kuala Lumpur
+                        <div className="text-[10px] uppercase tracking-[0.2em] text-white/40 mb-1">Address</div>
+                        <a href="https://maps.google.com/?q=Menara+YNH,+163,+Mont+Kiara,+50480+Kuala+Lumpur" target="_blank" rel="noopener noreferrer" className="text-[13px] leading-relaxed text-white/70 hover:text-white transition-colors">
+                          S-22-12, Menara YNH, 163, Mont Kiara, 50480 Kuala Lumpur, Wilayah<br />Persekutuan Kuala Lumpur
                         </a>
                       </div>
                     </div>
@@ -587,14 +590,8 @@ export default function Contact() {
 
               </div>
 
-              {/* Bottom Legal Bar - Cleaned up per user request */}
-              <div
-                className="mt-8 pt-6 border-t border-white/10 flex flex-col items-center justify-center gap-2 pb-6 text-center"
-              >
-                <div className="text-[12px] text-white/50 font-light">
-                  © {new Date().getFullYear()} YNH Property Berhad. All rights reserved.
-                </div>
-              </div>
+              {/* Bottom Padding for the Footer */}
+              <div className="pb-6"></div>
 
             </div>
           </div>

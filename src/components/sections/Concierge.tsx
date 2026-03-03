@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import {
   Sparkles, Car, Eye, Building2, ConciergeBell, CheckCircle,
-  Star, Shield, ChevronLeft, ChevronRight, Anchor, Home,
+  Star, Shield, ChevronLeft, ChevronRight, Anchor, Home, MessageSquare, ClipboardList,
 } from "lucide-react";
 
 const bgSlides = [
@@ -198,26 +198,19 @@ export default function Concierge() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.15, duration: 0.7, ease: "easeOut" }}
-                  className="group relative h-[420px] min-[390px]:h-[480px] sm:h-[480px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl border border-[#c9a84c]/30 hover:border-[#c9a84c]/60 transition-colors duration-500"
+                  className="group relative h-[420px] min-[390px]:h-[480px] sm:h-[480px] rounded-2xl overflow-hidden cursor-pointer shadow-2xl border border-[#c9a84c] sm:border-[#c9a84c]/30 hover:border-[#c9a84c]/60 transition-colors duration-500"
                 >
                   {/* Background Image */}
                   <div className="absolute inset-0 bg-[#060914]">
-                    <img src={svc.image} alt={svc.title} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-70 group-hover:opacity-90" />
-                    <div className="absolute inset-0 bg-gradient-to-b from-[#060914]/20 via-[#060914]/60 to-[#060914] transition-opacity duration-700 group-hover:opacity-95" />
+                    <img src={svc.image} alt={svc.title} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-80 group-hover:opacity-100" />
+                    {/* Lightened the bottom gradient for better image clarity */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060914]/90 via-[#060914]/10 to-transparent transition-opacity duration-700" />
                   </div>
 
                   {/* Content */}
                   <div className="absolute inset-0 p-6 sm:p-8 flex flex-col justify-end z-10">
                     <div className="mb-4 transform transition-transform duration-500 group-hover:-translate-y-2">
-                      <div
-                        className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-500 group-hover:shadow-[0_0_30px_rgba(201,168,76,0.4)] backdrop-blur-md"
-                        style={{
-                          background: `linear-gradient(135deg, ${svc.glow}, rgba(255,255,255,0.05))`,
-                          border: `1px solid ${svc.color}55`,
-                        }}
-                      >
-                        <svc.icon className="w-7 h-7" style={{ color: svc.color }} />
-                      </div>
+
 
                       <div className="flex flex-col gap-3">
                         <span
@@ -230,15 +223,13 @@ export default function Concierge() {
                         >
                           {svc.subtitle}
                         </span>
-                        <h3 className="text-2xl sm:text-3xl font-heading font-black text-white leading-tight group-hover:text-[#c9a84c] transition-colors duration-500 max-w-[90%]">
+                        <h3 className="text-2xl sm:text-3xl font-heading font-black text-[#c9a84c] sm:text-white leading-tight group-hover:text-[#c9a84c] transition-colors duration-500 max-w-[90%] drop-shadow-md sm:drop-shadow-none">
                           {svc.title}
                         </h3>
                       </div>
                     </div>
                     <div className="pt-2 sm:pt-0">
-                      <p className="text-[13px] sm:text-[15px] text-white/90 sm:text-white/70 leading-relaxed transform translate-y-2 group-hover:translate-y-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-500 drop-shadow-md">
-                        {svc.desc}
-                      </p>
+                      {/* Description removed per client request */}
                     </div>
 
                     {/* Hover Glow Effects */}
@@ -278,12 +269,13 @@ export default function Concierge() {
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1, duration: 0.5, ease: "easeOut" }}
-                  className="relative h-[240px] rounded-xl overflow-hidden group cursor-pointer border border-[#c9a84c]/20 hover:border-[#c9a84c]/60 transition-colors duration-500 shadow-lg"
+                  className="relative h-[240px] rounded-xl overflow-hidden group cursor-pointer border border-[#c9a84c] sm:border-[#c9a84c]/20 hover:border-[#c9a84c]/60 transition-colors duration-500 shadow-lg"
                 >
                   {/* BG Image setup */}
                   <div className="absolute inset-0 bg-[#060914]">
-                    <img src={svc.image} alt={svc.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-50 group-hover:opacity-75" />
-                    <div className="absolute inset-0 bg-gradient-to-b from-[#060914]/40 via-[#060914]/80 to-[#060914] transition-opacity duration-500 group-hover:opacity-90" />
+                    <img src={svc.image} alt={svc.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100" />
+                    {/* Lightened the bottom gradient for better image clarity */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060914]/80 via-[#060914]/10 to-transparent transition-opacity duration-500" />
                   </div>
 
                   {/* Overlay Content */}
@@ -292,13 +284,11 @@ export default function Concierge() {
                       <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center bg-white/5 border border-white/10 group-hover:border-[#c9a84c]/50 group-hover:bg-[#c9a84c]/10 transition-colors duration-500 shadow-xl backdrop-blur-md">
                         <svc.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white/80 group-hover:text-[#ffd700] transition-colors duration-500" />
                       </div>
-                      <h4 className="text-[15px] sm:text-[16px] font-bold text-white group-hover:text-[#c9a84c] transition-colors duration-500 leading-tight">
+                      <h4 className="text-[15px] sm:text-[16px] font-bold text-[#c9a84c] sm:text-white group-hover:text-[#c9a84c] transition-colors duration-500 leading-tight drop-shadow-md sm:drop-shadow-none">
                         {svc.title}
                       </h4>
                     </div>
-                    <p className="text-[12px] sm:text-[13px] text-white/60 leading-relaxed font-light group-hover:text-white/85 transition-colors duration-500">
-                      {svc.desc}
-                    </p>
+                    {/* Description removed per client request */}
                   </div>
                 </motion.div>
               ))}
@@ -314,15 +304,22 @@ export default function Concierge() {
             className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 mt-4 relative z-10"
           >
             <a href="#contact" className="btn-gold rounded-xl py-4 px-6 sm:px-8 justify-center w-full sm:w-auto min-w-0 sm:min-w-[240px]">
-              <ConciergeBell className="w-5 h-5" />Register Your Interest
+              <ClipboardList className="w-5 h-5" />Register Now
             </a>
             <a
               href="https://wa.link/kgsiw7"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-ghost-gold rounded-xl py-4 px-6 sm:px-8 justify-center w-full sm:w-auto min-w-0 sm:min-w-[240px]"
+              className="btn-ghost-gold rounded-xl py-4 px-6 sm:px-8 justify-center w-full sm:w-auto min-w-0 sm:min-w-[240px] flex items-center gap-2"
             >
-              <Anchor className="w-5 h-5" />WhatsApp Enquiry
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                className="w-5 h-5 fill-current"
+              >
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+              </svg>
+              WhatsApp Enquiry
             </a>
           </motion.div>
 

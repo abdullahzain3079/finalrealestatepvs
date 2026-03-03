@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useSpring, useMotionValue, useTransform } from "framer-motion";
 import Image from "next/image";
-import { Camera, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 const images = [
   { src: "/pavillionsquare_building.jpeg", alt: "Skyline Architecture", category: "Exterior" },
@@ -26,8 +26,6 @@ const FloatingParticles = () => {
   const smoothMouseX = useSpring(mouseX, config);
   const smoothMouseY = useSpring(mouseY, config);
 
-  // We explicitly create a single set of transforms that we can use broadly
-  // instead of conditionally creating them inside a map loop.
   const xTransformFar = useTransform(smoothMouseX, (v) => v * -0.05);
   const yTransformFar = useTransform(smoothMouseY, (v) => v * -0.05);
   const xTransformMid = useTransform(smoothMouseX, (v) => v * -0.15);
@@ -39,24 +37,21 @@ const FloatingParticles = () => {
     setMounted(true);
     const isMobile = window.innerWidth < 768;
 
-    // Generate beautiful "ember" like particles of varying sizes (Desktop only to prevent lag)
     setParticles(
       isMobile ? [] : Array.from({ length: 60 }).map((_, i) => ({
         id: i,
-        // Most particles are small, some are larger
         size: Math.random() > 0.8 ? Math.random() * 5 + 3 : Math.random() * 2 + 1,
         x: Math.random() * 100,
-        y: Math.random() * 120, // Start slightly below sometimes
+        y: Math.random() * 120,
         duration: Math.random() * 15 + 10,
-        delay: Math.random() * -20, // Start at different times
-        yOffset: Math.random() * -100 - 50, // Float upwards by 50-150px
+        delay: Math.random() * -20,
+        yOffset: Math.random() * -100 - 50,
       }))
     );
 
-    if (isMobile) return; // Skip mouse tracking on mobile
+    if (isMobile) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      // Offset from center of screen for parallax effect
       mouseX.set(e.clientX - window.innerWidth / 2);
       mouseY.set(e.clientY - window.innerHeight / 2);
     };
@@ -75,18 +70,12 @@ const FloatingParticles = () => {
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-      {/* Interactive Mouse Tracking Glow */}
       <motion.div
         className="absolute left-1/2 top-1/2 w-[35vw] h-[35vw] max-w-[600px] max-h-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#c9a84c]/10 blur-[120px]"
-        style={{
-          x: smoothMouseX,
-          y: smoothMouseY,
-        }}
+        style={{ x: smoothMouseX, y: smoothMouseY }}
       />
 
-      {/* Dynamic Rising Embers/Particles with Interactive Parallax */}
       {particles.map((p) => {
-        // Assign parallax layer based on size
         let xTrans = xTransformFar;
         let yTrans = yTransformFar;
 
@@ -117,7 +106,6 @@ const FloatingParticles = () => {
               y: [0, p.yOffset],
               opacity: [0, 0.7, 0],
               scale: [0, 1.3, 0],
-              // Gentle horizontal swaying while floating upwards
               x: [0, Math.sin(p.duration) * 20, Math.cos(p.delay) * -20, 0],
             }}
             transition={{
@@ -130,23 +118,14 @@ const FloatingParticles = () => {
         );
       })}
 
-      {/* Large Slow-Moving Ambient Tones */}
       <motion.div
         className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] max-w-[800px] max-h-[800px] bg-[#c9a84c]/15 blur-[150px] rounded-full"
-        animate={{
-          scale: [1, 1.15, 1],
-          opacity: [0.3, 0.6, 0.3],
-          x: [0, 40, 0],
-        }}
+        animate={{ scale: [1, 1.15, 1], opacity: [0.3, 0.6, 0.3], x: [0, 40, 0] }}
         transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         className="absolute bottom-[-15%] right-[-10%] w-[45vw] h-[45vw] max-w-[700px] max-h-[700px] bg-[#ffd700]/10 blur-[160px] rounded-full"
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.2, 0.5, 0.2],
-          y: [0, -40, 0],
-        }}
+        animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.5, 0.2], y: [0, -40, 0] }}
         transition={{ duration: 25, repeat: Infinity, ease: "easeInOut", delay: 3 }}
       />
     </div>
@@ -156,6 +135,11 @@ const FloatingParticles = () => {
 export default function Gallery() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  // Touch / swipe state
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   const paginate = (newDirection: number) => {
     setDirection(newDirection);
@@ -165,6 +149,34 @@ export default function Gallery() {
       if (nextIndex >= images.length) nextIndex = 0;
       return nextIndex;
     });
+  };
+
+  // Touch handlers for mobile swipe-to-change & tap-to-enlarge
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+
+    // Only handle horizontal swipes (dx > dy to avoid scroll interference)
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+      if (dx < 0) {
+        paginate(1);   // swipe left → next
+      } else {
+        paginate(-1);  // swipe right → prev
+      }
+    } else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      // It's a tap — open lightbox on mobile
+      setLightboxOpen(true);
+    }
+
+    touchStartX.current = null;
+    touchStartY.current = null;
   };
 
   const currentImage = images[currentIndex];
@@ -234,8 +246,12 @@ export default function Gallery() {
           />
         </div>
 
-        {/* 3D Carousel Container */}
-        <div className="relative w-full max-w-5xl aspect-[4/3] min-[480px]:aspect-[16/10] md:aspect-[21/9] perspective-[1200px] mb-8">
+        {/* 3D Carousel Image */}
+        <div
+          className="relative w-full max-w-5xl aspect-[4/3] min-[480px]:aspect-[16/10] md:aspect-[21/9] perspective-[1200px] mb-6"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           <AnimatePresence initial={false} custom={direction} mode="popLayout">
             <motion.div
               key={currentIndex}
@@ -263,9 +279,10 @@ export default function Gallery() {
                 priority
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#060914]/90 via-[#060914]/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060914]/90 via-[#060914]/40 to-transparent pointer-events-none" />
 
-              <div className="absolute bottom-0 left-0 right-0 p-4 min-[480px]:p-6 md:p-10 flex justify-start items-end">
+              {/* Image caption — bottom left */}
+              <div className="absolute bottom-0 left-0 right-0 p-4 min-[480px]:p-6 md:p-10 flex justify-between items-end">
                 <div>
                   <motion.span
                     initial={{ y: 20, opacity: 0 }}
@@ -284,46 +301,153 @@ export default function Gallery() {
                     {currentImage.alt}
                   </motion.h3>
                 </div>
+
+                {/* Enlarge button — visible on ALL screen sizes */}
+                <motion.button
+                  onClick={() => setLightboxOpen(true)}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  className="flex w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#060914]/60 backdrop-blur-md items-center justify-center border border-white/20 text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-colors shadow-lg"
+                  aria-label="Enlarge image"
+                >
+                  <Maximize2 className="w-4 h-4 md:w-5 md:h-5" />
+                </motion.button>
               </div>
+
+              {/* Mobile swipe hint — only shown on xs when first image */}
+              {currentIndex === 0 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ delay: 1, duration: 0.5 }}
+                  className="absolute top-3 left-1/2 -translate-x-1/2 md:hidden px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm border border-white/10 text-white/60 text-[10px] tracking-widest uppercase pointer-events-none select-none"
+                >
+                  Swipe or tap to explore
+                </motion.div>
+              )}
             </motion.div>
           </AnimatePresence>
-
-          {/* Navigation Controls */}
-          <button
-            onClick={() => paginate(-1)}
-            className="absolute left-2 sm:left-4 top-[55%] sm:top-1/2 -translate-y-1/2 z-20 w-10 h-10 min-[480px]:w-12 min-[480px]:h-12 md:w-16 md:h-16 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-all hover:scale-110 group shadow-xl"
-            aria-label="Previous image"
-          >
-            <ChevronLeft className="w-6 h-6 md:w-8 md:h-8 group-hover:-translate-x-1 transition-transform text-[#e6c154]" />
-          </button>
-
-          <button
-            onClick={() => paginate(1)}
-            className="absolute right-2 sm:right-4 top-[55%] sm:top-1/2 -translate-y-1/2 z-20 w-10 h-10 min-[480px]:w-12 min-[480px]:h-12 md:w-16 md:h-16 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-all hover:scale-110 group shadow-xl"
-            aria-label="Next image"
-          >
-            <ChevronRight className="w-6 h-6 md:w-8 md:h-8 group-hover:translate-x-1 transition-transform text-[#e6c154]" />
-          </button>
         </div>
 
-        {/* Indicators */}
-        <div className="flex gap-3 mt-4">
-          {images.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => {
-                setDirection(idx > currentIndex ? 1 : -1);
-                setCurrentIndex(idx);
-              }}
-              className={`h-1.5 rounded-full transition-all duration-300 ${idx === currentIndex
-                ? "w-8 bg-gradient-to-r from-[#c9a84c] to-[#ffd700]"
-                : "w-3 bg-white/20 hover:bg-white/40"
-                }`}
-            />
-          ))}
+        {/* ── Controls Row: prev | dots | next ── */}
+        <div className="flex items-center gap-4 sm:gap-6 mt-2 mb-4">
+          {/* Prev button */}
+          <button
+            onClick={() => paginate(-1)}
+            className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-all hover:scale-110 group shadow-xl"
+            aria-label="Previous image"
+          >
+            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 group-hover:-translate-x-0.5 transition-transform text-[#e6c154]" />
+          </button>
+
+          {/* Dot indicators */}
+          <div className="flex gap-2 sm:gap-3">
+            {images.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => {
+                  setDirection(idx > currentIndex ? 1 : -1);
+                  setCurrentIndex(idx);
+                }}
+                className={`h-1.5 rounded-full transition-all duration-300 ${idx === currentIndex
+                  ? "w-8 bg-gradient-to-r from-[#c9a84c] to-[#ffd700]"
+                  : "w-3 bg-white/20 hover:bg-white/40"
+                  }`}
+                aria-label={`Go to image ${idx + 1}`}
+              />
+            ))}
+          </div>
+
+          {/* Next button */}
+          <button
+            onClick={() => paginate(1)}
+            className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-all hover:scale-110 group shadow-xl"
+            aria-label="Next image"
+          >
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-0.5 transition-transform text-[#e6c154]" />
+          </button>
         </div>
 
       </div>
+
+      {/* Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-6 md:p-10"
+            onClick={() => setLightboxOpen(false)}
+          >
+            <div className="absolute inset-0 bg-[#060914]/90 backdrop-blur-2xl" />
+            <motion.div
+              initial={{ scale: 0.95, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              exit={{ scale: 0.95, y: 20 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative z-10 w-full h-full max-h-[90vh] bg-[#060914]/50 rounded-2xl sm:rounded-3xl border border-white/10 overflow-hidden shadow-2xl flex flex-col"
+            >
+              <div className="relative flex-1 w-full h-full min-h-0 flex items-center justify-center p-4 sm:p-8">
+                <div className="relative w-full h-full flex items-center justify-center">
+                  <Image
+                    src={currentImage.src}
+                    alt={currentImage.alt}
+                    fill
+                    sizes="100vw"
+                    className="object-contain"
+                  />
+                </div>
+
+                {/* Subtle bottom gradient */}
+                <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060914] to-transparent pointer-events-none" />
+
+                {/* Close Button */}
+                <button
+                  onClick={() => setLightboxOpen(false)}
+                  className="absolute top-4 sm:top-6 right-4 sm:right-6 w-10 h-10 rounded-full bg-[#060914]/70 border border-white/20 flex items-center justify-center text-white/60 hover:text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-all backdrop-blur-md z-50 shadow-xl"
+                  aria-label="Close modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+
+                {/* Lightbox navigation arrows */}
+                <button
+                  onClick={(e) => { e.stopPropagation(); paginate(-1); }}
+                  className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-50 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-all group shadow-xl"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6 group-hover:-translate-x-0.5 transition-transform text-[#e6c154]" />
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); paginate(1); }}
+                  className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-50 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-white hover:bg-[#c9a84c]/20 hover:border-[#c9a84c]/50 transition-all group shadow-xl"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-0.5 transition-transform text-[#e6c154]" />
+                </button>
+
+                {/* Essential Info Overlay */}
+                <div className="absolute bottom-6 sm:bottom-10 left-6 sm:left-10 right-6 sm:right-10 pointer-events-none z-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                  <div className="bg-[#060914]/80 border border-[#c9a84c]/20 rounded-2xl p-4 sm:p-5 sm:max-w-max backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.8)]">
+                    <div className="inline-flex px-3 py-1 bg-[#c9a84c]/20 border border-[#c9a84c]/30 text-[#e6c154] text-xs font-semibold uppercase tracking-widest rounded-full mb-2">
+                      {currentImage.category}
+                    </div>
+                    <div className="text-2xl sm:text-4xl font-heading font-black text-white tracking-tight">
+                      {currentImage.alt}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </section>
   );
 }

@@ -43,12 +43,8 @@ const slides = [
 const connectivity = [
   { name: "Pavilion KL Mall", detail: "Direct link bridge — no outdoor walk", icon: ShoppingBag, highlight: true },
   { name: "Bukit Bintang MRT", detail: "Walking distance, 3 min", icon: Train, highlight: true },
-  { name: "Raja Chulan Monorail", detail: "300 metres away", icon: Train, highlight: false },
   { name: "KLCC / Petronas Towers", detail: "1.5 km — 5 min drive", icon: Building2, highlight: false },
-  { name: "KL Tower", detail: "1 km panoramic landmark", icon: Landmark, highlight: false },
   { name: "KL International Airport", detail: "55 min via KLIA Ekspres", icon: Plane, highlight: false },
-  { name: "Elite Highway / Smart Tunnel", detail: "Direct highway access", icon: Car, highlight: false },
-  { name: "Starhill Gallery", detail: "Adjacent luxury retail hub", icon: Star, highlight: false },
 ];
 
 /* ── Full-bleed BG Slider ────────────────────────────── */
@@ -210,7 +206,7 @@ export default function LocationFacts() {
             </div>
 
             {/* Connectivity grid — always 2 cols to fit left panel */}
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 min-[480px]:grid-cols-2 gap-3 sm:gap-4">
               {connectivity.map((item, i) => (
                 <motion.div
                   key={item.name}
@@ -218,7 +214,7 @@ export default function LocationFacts() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.45, delay: 0.04 * i }}
-                  className={"group relative overflow-hidden flex items-start gap-2.5 p-2.5 sm:p-3 rounded-xl border transition-all duration-500 cursor-default transform hover:scale-[1.02] " + (
+                  className={"group relative overflow-hidden flex items-start gap-3 sm:gap-4 p-3.5 sm:p-5 rounded-xl border transition-all duration-500 cursor-default transform hover:scale-[1.02] " + (
                     item.highlight
                       ? "bg-gradient-to-br from-[#c9a84c]/15 via-[#ffd700]/8 to-[#c9a84c]/10 border-[#c9a84c]/30 hover:border-[#ffd700]/50 shadow-[0_4px_20px_rgba(201,168,76,0.08)] hover:shadow-[0_8px_28px_rgba(255,215,0,0.18)]"
                       : "bg-gradient-to-br from-white/5 to-transparent border-white/10 hover:border-[#c9a84c]/30 hover:bg-white/8"
@@ -227,15 +223,15 @@ export default function LocationFacts() {
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
                     <div className="absolute inset-0 bg-gradient-to-r from-transparent via-[#ffd700]/8 to-transparent -skew-x-12 animate-[shine_2.5s_ease-in-out_infinite]"></div>
                   </div>
-                  <div className={"w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-500 relative overflow-hidden " + (item.highlight ? "bg-gradient-to-br from-[#c9a84c]/30 to-[#ffd700]/20 border border-[#c9a84c]/40" : "bg-gradient-to-br from-white/10 to-white/5 border border-white/12") + " group-hover:border-[#ffd700]/60 group-hover:shadow-[0_0_14px_rgba(255,215,0,0.25)]"}>
-                    <item.icon className={"w-3.5 h-3.5 sm:w-4 sm:h-4 transition-all duration-500 relative z-10 group-hover:scale-110 group-hover:text-[#ffd700] " + (item.highlight ? "text-[#ffd700]" : "text-white/55")} />
+                  <div className={"w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-500 relative overflow-hidden " + (item.highlight ? "bg-gradient-to-br from-[#c9a84c]/30 to-[#ffd700]/20 border border-[#c9a84c]/40" : "bg-gradient-to-br from-white/10 to-white/5 border border-white/12") + " group-hover:border-[#ffd700]/60 group-hover:shadow-[0_0_14px_rgba(255,215,0,0.25)]"}>
+                    <item.icon className={"w-4 h-4 sm:w-5 sm:h-5 transition-all duration-500 relative z-10 group-hover:scale-110 group-hover:text-[#ffd700] " + (item.highlight ? "text-[#ffd700]" : "text-white/55")} />
                     <div className="absolute inset-0 bg-[#ffd700]/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse rounded-xl"></div>
                   </div>
-                  <div className="relative z-10 min-w-0">
-                    <div className={"text-[12px] sm:text-sm font-bold leading-tight mb-1 transition-all duration-500 group-hover:text-[#ffd700] " + (item.highlight ? "text-[#ffd700]" : "text-white/90")}>
+                  <div className="relative z-10 min-w-0 flex-1 py-0.5">
+                    <div className={"text-[13px] sm:text-base font-bold leading-tight mb-1.5 transition-all duration-500 group-hover:text-[#ffd700] " + (item.highlight ? "text-[#ffd700]" : "text-white/90")}>
                       {item.name}
                     </div>
-                    <div className="text-[11px] sm:text-xs text-white/60 group-hover:text-white/85 transition-colors duration-500 leading-snug">
+                    <div className="text-[12px] sm:text-sm text-white/60 group-hover:text-white/85 transition-colors duration-500 leading-snug">
                       {item.detail}
                     </div>
                   </div>
@@ -245,7 +241,7 @@ export default function LocationFacts() {
           </motion.div>
 
           {/* Control Deck — nav + CTA */}
-          <div className="flex justify-center w-full mt-6 min-[390px]:mt-10 lg:justify-start">
+          <div className="flex justify-center w-full mt-8 min-[390px]:mt-12">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -288,7 +284,7 @@ export default function LocationFacts() {
                         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
                       </svg>
                       <span className="relative z-10 text-[9px] min-[390px]:text-[10px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.15em] font-black whitespace-nowrap">
-                        Register Interest
+                        Register Now
                       </span>
                     </a>
                   </div>
